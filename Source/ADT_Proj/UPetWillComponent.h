@@ -45,7 +45,7 @@ public:
 	float EvaluateInterval = 0.2f;
 
 	UPROPERTY(EditAnywhere, Category = "Will|Tuning")
-	float DetectionRadius = 1500.0f;
+	float DetectionRadius = 2000.0f;
 	
 	UPROPERTY(EditAnywhere, Category = "Will|Tuning", meta = (ClampMin = "0", ClampMax = "1"))
 	float PetSelfWeight = 0.8f;
