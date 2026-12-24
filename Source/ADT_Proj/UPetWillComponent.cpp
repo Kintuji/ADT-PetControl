@@ -135,7 +135,7 @@ void UUPetWillComponent::FindMostThreateningEnemy(APawn* Pet, APawn* Player)
 	TArray<AActor*> FoundActors;
 	UKismetSystemLibrary::SphereOverlapActors(
 		this,
-		Player->GetActorLocation(),
+		Pet->GetActorLocation(),
 		DetectionRadius,
 		ObjectTypes,
 		nullptr,

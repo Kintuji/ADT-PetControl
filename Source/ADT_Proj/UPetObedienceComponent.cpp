@@ -46,7 +46,9 @@ void UUPetObedienceComponent::ReceiveAndCalculateOrder(EPetAction NewOrder, bool
 	if (bObeys)
 	{
 		bHasOrder = true;
-
+		
+		DynamicObeysObedienceHandler();
+		
 		bHasPlayerOrderDirection = bNewHasPlayerOrderDirection;
 		PlayerOrderDirection = bNewHasPlayerOrderDirection ? NewPlayerOrderDirection : FVector::ZeroVector;
 
@@ -59,6 +61,7 @@ void UUPetObedienceComponent::ReceiveAndCalculateOrder(EPetAction NewOrder, bool
 	}
 	else
 	{
+		DynamicRefuseObedienceHandler();
 		bHasOrder = false;
 		bHasPlayerOrderDirection = false;
 	}
@@ -80,14 +83,41 @@ void UUPetObedienceComponent::ClearOrder()
 	OnOrderChanged.Broadcast();
 }
 
+void UUPetObedienceComponent::DynamicObeysObedienceHandler()
+{
+	CurrentObeys++;
+	CurrentRefuses = 0;
+	
+	if (ConsecutiveObeys <= CurrentObeys)
+	{
+		Obedience = FMath::Clamp(Obedience + ObeysPoints, 0.0f, 1.0f);
+		CurrentObeys = 0;
+	}
+}
+
+void UUPetObedienceComponent::DynamicRefuseObedienceHandler()
+{
+	CurrentRefuses++;
+	CurrentObeys = 0;
+	
+	if (ConsecutiveRefuses <= CurrentRefuses)
+	{
+		Obedience = FMath::Clamp(Obedience - RefusesPoints, 0.0f, 1.0f);
+		CurrentRefuses = 0;
+	}
+}
+
 void UUPetObedienceComponent::PrintDebug() const
 {
 	if (!GEngine) return;
 
 	GEngine->AddOnScreenDebugMessage(6, 3.0f, FColor::Magenta,
-		FString::Printf(TEXT("Order: %s  ordered %.2f  highest %.2f  resist %.2f  margin %.2f"),
+		FString::Printf(TEXT("Order: %s  ordered %.2f  \nhighest %.2f  resist %.2f  margin %.2f"),
 			*UEnum::GetValueAsString(CurrentOrder), OrderedScore, HighestScore, Resistance, Margin));
 
 	GEngine->AddOnScreenDebugMessage(7, 3.0f, bObeys ? FColor::Green : FColor::Red,
-		bObeys ? TEXT("OBEYS") : TEXT("REFUSES"));
+		bObeys ? TEXT("\nOBEYS") : TEXT("\nREFUSES"));
+	
+	GEngine->AddOnScreenDebugMessage(8, 3.0f, FColor::Purple,
+		FString::Printf(TEXT("Obedience: %.2f"), Obedience));
 }

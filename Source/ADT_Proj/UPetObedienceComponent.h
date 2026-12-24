@@ -29,10 +29,22 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Obedience|Tuning", meta = (ClampMin = "0", ClampMax = "1"))
 	float Obedience = 0.5f;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Obedience|Tuning")
+	float ObeysPoints = 0.05f;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Obedience|Tuning")
+	float RefusesPoints = 0.1f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Obedience|Tuning", meta = (ClampMin = "0.1"))
 	float OrderDuration = 5.0f;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Obedience|Decision")
+	int ConsecutiveObeys = 2;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Obedience|Decision")
+	int ConsecutiveRefuses = 4;
+	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Obedience|Decision")
 	bool bHasOrder = false;
 
@@ -59,6 +71,12 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Obedience")
 	void ClearOrder();
+	
+	UFUNCTION(BlueprintCallable, Category = "Obedience")
+	void DynamicObeysObedienceHandler();
+	
+	UFUNCTION(BlueprintCallable, Category = "Obedience")
+	void DynamicRefuseObedienceHandler();
 
 protected:
 	virtual void BeginPlay() override;
@@ -69,6 +87,9 @@ private:
 	TObjectPtr<UUPetWillComponent> Will;
 
 	FTimerHandle OrderTimerHandle;
+
+	int CurrentObeys = 0;
+	int CurrentRefuses = 0;
 
 	void PrintDebug() const;
 };
